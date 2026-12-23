@@ -1,0 +1,59 @@
+name: Ignition Kit Audit & Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  audit-skills:
+    name: Audit Skills Ecosystem
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Verify Scripts Syntax
+        run: |
+          node --check scripts/audit.js
+          node --check scripts/init-project.js
+          node --check scripts/radar.js
+
+      - name: Run Standalone Ecosystem Audit
+        run: node scripts/audit.js
+
+      - name: Verify Radar CLI Index
+        run: node scripts/radar.js --list
+
+      - name: Smoke-Test Project Bootstrapper (Dry-Run, Real, Idempotency)
+        env:
+          SMOKE_DIR: ${{ runner.temp }}/ignition-smoke
+        shell: bash
+        run: |
+          rm -rf "$SMOKE_DIR"
+          node scripts/init-project.js "$SMOKE_DIR" --profile core,frontend,security --name "Smoke Test" --dry-run
+          node -e "if (require('node:fs').existsSync(process.env.SMOKE_DIR)) process.exit(1)"
+          node scripts/init-project.js "$SMOKE_DIR" --profile core,frontend,security --name "Smoke Test"
+          node -e "const fs=require('node:fs'),p=require('node:path'),d=process.env.SMOKE_DIR; if (fs.existsSync(p.join(d,'radar'))) process.exit(1); if (fs.readdirSync(p.join(d,'.agents/skills')).length !== 10) process.exit(1);"
+          node scripts/init-project.js "$SMOKE_DIR" --profile core,frontend,security --name "Smoke Test"
+          rm -rf "$SMOKE_DIR"
+
+      - name: Verify Opt-In Global Sync & Two-Way SHA-256 Parity
+        env:
+          AGY_GLOBAL_CONFIG: ${{ runner.temp }}/agy-parity-test
+        run: |
+          node scripts/audit.js --sync
+          node scripts/audit.js --check-global

@@ -1,0 +1,41 @@
+# {{PROJECT_NAME}}
+
+Bootstrapped with `ignition-kit` on {{DATE}} (active profiles: `{{PROFILES}}`).
+
+## Overview
+
+`<Summarize what this project does, who uses it, and its primary outcome during kickoff.>`
+
+## Quickstart
+
+`<Add exact install, environment setup (.env.example -> .env), and run commands here.>`
+
+## Verification Commands
+
+- **Stage 1 — Static Analysis:** `<typecheck, lint, format command>`
+- **Stage 2 — Automated Tests:** `<unit / integration test command>`
+- **Stage 3 — Build & Security:** `<production build + secret/CVE scan command>`
+- **Stage 4 — Live Behavioral Proof:** `<API/CLI smoke test or browser check>`
+- **Project-Specific Checks (optional):** `<domain-specific checks if any>`
+
+## Repository Structure
+
+```text
+.
+├── AGENTS.md                  # AI agent operational contract and learned memory
+├── README.md                  # Human-facing overview and quickstart (this file)
+├── .editorconfig              # Shared formatting defaults
+├── .env.example               # Environment variable template (never commit .env)
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/
+│       └── secret-scan.yml    # Automated secret scanning via Gitleaks
+├── .agents/
+│   ├── rules/                 # Add project-local rules here as needed
+│   └── skills/                # Profile-scoped reusable skills
+└── docs/
+    ├── specs/                 # Design specs (from brainstorming-ideas)
+    ├── plans/                 # Implementation plans (from writing-plans)
+    ├── adr/                   # Architecture Decision Records
+    └── roadmap.md             # Optional milestone tracker
+```

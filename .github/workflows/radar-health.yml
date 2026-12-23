@@ -1,0 +1,120 @@
+name: Radar Link Health Check
+
+on:
+  schedule:
+    - cron: '0 4 1 * *' # Monthly on the 1st at 04:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check-radar:
+    name: Verify Radar URLs, Repos & Freshness
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+
+      - name: Check Radar Links, Repos & Verified Dates
+        id: check
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          node scripts/radar.js --check-links --report-json /tmp/radar-report.json
+          rc=$?
+          echo "exit_code=$rc" >> "$GITHUB_OUTPUT"
+
+      - name: Manage Radar Health Issue
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          REPORT_PATH: /tmp/radar-report.json
+        run: |
+          node <<'EOF'
+          const fs = require('node:fs');
+          const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repo, REPORT_PATH: reportPath } = process.env;
+          const TITLE = '[Radar Health] Monthly Link & Staleness Report';
+          const LABEL = 'radar-health';
+          const headers = {
+            Authorization: `Bearer ${token}`,
+            Accept: 'application/vnd.github+json',
+            'User-Agent': 'IgnitionKit-RadarHealth/2.0',
+            'Content-Type': 'application/json',
+          };
+
+          async function gh(method, endpoint, body) {
+            const res = await fetch(`https://api.github.com${endpoint}`, {
+              method,
+              headers,
+              body: body ? JSON.stringify(body) : undefined,
+            });
+            const text = await res.text();
+            if (!res.ok) throw new Error(`${method} ${endpoint} -> HTTP ${res.status}: ${text}`);
+            return text ? JSON.parse(text) : null;
+          }
+
+          (async () => {
+            if (!fs.existsSync(reportPath)) return;
+            const report = JSON.parse(fs.readFileSync(reportPath, 'utf8'));
+            const openIssues = await gh('GET', `/repos/${repo}/issues?state=open&labels=${LABEL}&per_page=10`);
+            const existing = openIssues.find((i) => !i.pull_request && i.title === TITLE);
+
+            if (report.actionable.length === 0) {
+              if (existing) {
+                await gh('POST', `/repos/${repo}/issues/${existing.number}/comments`, {
+                  body: `All clear as of \`${report.checkedAt.slice(0, 10)}\`. ${report.summary}. Closing automatically.`,
+                });
+                await gh('PATCH', `/repos/${repo}/issues/${existing.number}`, { state: 'closed' });
+              }
+              return;
+            }
+
+            try {
+              await gh('POST', `/repos/${repo}/labels`, { name: LABEL, color: 'd93f0b', description: 'Automated monthly radar link and staleness checks' });
+            } catch (err) {
+              if (!err.message.includes('HTTP 422')) throw err;
+            }
+
+            const urls = report.actionable.filter((a) => a.kind === 'url');
+            const repos = report.actionable.filter((a) => a.kind === 'repo');
+            const dates = report.actionable.filter((a) => a.kind === 'verified');
+            const section = (heading, items) => items.length === 0 ? [] : [
+              `### ${heading} (${items.length})`,
+              ...items.map((i) => `- **${i.status}** \`${i.target}\` — ${i.detail}`),
+              '',
+            ];
+            const body = [
+              `Last checked: \`${report.checkedAt}\``,
+              '',
+              report.summary,
+              '',
+              ...section('Broken URLs', urls),
+              ...section('Repo Health (404 / Archived / >18mo Inactive)', repos),
+              ...section('Entries Past 6-Month Verified Date', dates),
+              '---',
+              'Informational bot-blocked `403`/`429` warnings stay in the Actions summary only and do not open issues.',
+              'CI never auto-edits `radar/*.md`. Run a human-reviewed refresh with `scouting-repositories` and the Discovery Hubs when ready.',
+            ].join('\n');
+
+            if (existing) {
+              await gh('PATCH', `/repos/${repo}/issues/${existing.number}`, { body });
+            } else {
+              await gh('POST', `/repos/${repo}/issues`, { title: TITLE, body, labels: [LABEL] });
+            }
+          })().catch((err) => {
+            console.error(err);
+            process.exit(1);
+          });
+          EOF
+
+      - name: Fail Job on Broken Links
+        if: steps.check.outputs.exit_code != '0'
+        run: exit 1

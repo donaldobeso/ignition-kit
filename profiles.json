@@ -1,0 +1,60 @@
+{
+  "version": 2,
+  "default": ["core"],
+  "profiles": {
+    "core": {
+      "description": "Foundational workflow for every project (brainstorming + greenfield kickoff, plans, clean code, root-cause debugging, tests, verification + unslop, PR review, continual learning).",
+      "skills": [
+        "brainstorming-ideas",
+        "writing-plans",
+        "writing-clean-code",
+        "root-cause-debug",
+        "authoring-tests",
+        "verify-and-unslop",
+        "review-pr",
+        "continual-learning"
+      ]
+    },
+    "frontend": {
+      "description": "Accessible UI design systems, tokens, compound primitives, and motion.",
+      "skills": [
+        "designing-interfaces"
+      ]
+    },
+    "backend": {
+      "description": "Macro C4 architecture, APIs, databases, and resilient error handling.",
+      "skills": [
+        "planning-projects",
+        "designing-apis",
+        "designing-databases",
+        "error-handling-patterns"
+      ]
+    },
+    "security": {
+      "description": "OWASP Top 10 hardening, auth/OIDC, Argon2id/scrypt/bcrypt hashing, headers, and rate limits.",
+      "skills": [
+        "securing-applications"
+      ]
+    },
+    "ops": {
+      "description": "Hardened multi-stage containers, CI/CD, structured logs, metrics, and health probes.",
+      "skills": [
+        "containerizing-applications",
+        "instrumenting-observability"
+      ]
+    },
+    "recon": {
+      "description": "Zero-clone GitHub repository scouting and SSRF-hardened web documentation extraction.",
+      "skills": [
+        "scouting-repositories",
+        "scraping-web"
+      ]
+    },
+    "meta": {
+      "description": "Authoring, modularizing, and auditing reusable agent skills.",
+      "skills": [
+        "creating-skills"
+      ]
+    }
+  }
+}
