@@ -140,7 +140,7 @@ Every bootstrapped project uses a 2-layer verification model defined in `templat
 
 ## Credits
 
-- Evolved from the author's original `Skills-Master` repository.
+- Evolved from my earlier `Skills-Master` setup.
 - Methodology workflows distilled and adapted from MIT-licensed [`cursor/plugins`](https://github.com/cursor/plugins) (`pstack`, `dyl-stack`, `cursor-team-kit`, and `continual-learning`), preserving terms such as `unslop`, `The Algorithm`, `Attack the Premise`, `Fix Root Causes`, and `Prove It Works`.
 
 ## License
