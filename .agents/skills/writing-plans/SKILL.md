@@ -14,12 +14,12 @@ description: Guides the creation of comprehensive implementation plans from spec
 - [ ] Announce: "I'm using the writing-plans skill to create the implementation plan."
 - [ ] Read and fully comprehend the spec/requirements.
 - [ ] Run Scope Guard — If the project requires multi-subsystem architecture, C4 boundaries, or new service topology, redirect to `planning-projects` first.
-- [ ] Execute Build vs. Adopt Gate — Evaluate whether requirements should be implemented natively (<20 lines native rule) or via scouted open-source libraries.
+- [ ] Execute Build vs. Adopt Gate — Evaluate native-first (<20 lines), vetted libraries, and proportionality against actual goal, risk, and operational requirements.
 - [ ] Map out the file structure (files created/modified + responsibilities).
 - [ ] Decompose into right-sized tasks (smallest unit with its own test cycle).
 - [ ] Write bite-sized steps within each task (2-5 min each).
 - [ ] Add the plan document header.
-- [ ] Perform self-review (spec coverage, placeholder scan, type consistency).
+- [ ] Perform self-review (spec coverage, placeholder scan, type consistency, proportionality).
 - [ ] Save the plan and offer execution handoff.
 
 ## Instructions
@@ -41,6 +41,7 @@ Before decomposing code tasks, check the architectural readiness:
 Before planning any custom implementation:
 1. **The Native-First Test:** Can this logic be cleanly written in <20 lines of native code without external dependencies? If yes, plan a native implementation.
 2. **The Vetted Adoption Test:** If the problem requires complex domain logic (e.g., protocol parsers, cryptography, zero-downtime database migrations), use `scouting-repositories` to scout battle-tested, permissively licensed libraries (MIT/Apache-2.0). Never write bespoke implementations for complex domain standards.
+3. **The Proportionality Test:** Do the planned features, abstractions, integrations, scripts, and test suites match the project's actual goal, risk, and operational requirements (not just team size — a solo tool can still be complex)? Prefer built-in platform features over custom layers when they satisfy the need, without cutting intentional polish or clear user-facing labels.
 
 ### 4. File Structure
 
@@ -153,6 +154,7 @@ After writing the complete plan, check it with fresh eyes (inline or via a **Fas
 2. **Placeholder scan:** Search for red flags — any patterns from the "No Placeholders" section above. Fix them.
 3. **Type consistency:** Do the types, method signatures, and property names used in later tasks match what was defined in earlier tasks?
 4. **Execution topology:** Does each task specify the right `Execution Mode` (Fast/Lightweight Subagent for parallel recon/triage vs. Inline Primary Agent for surgical edits, tests, and user gates)?
+5. **Proportionality check:** Do features, abstractions, integrations, scripts, and test suites match the project's actual goal, risk, and operational requirements (preferring built-in platform features without cutting intentional polish or clear user-facing labels)?
 
 If you find issues, fix them inline. If you find a spec requirement with no task, add the task.
 

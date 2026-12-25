@@ -7,7 +7,7 @@ description: "Guides collaborative brainstorming to turn ideas into fully formed
 
 Help turn ideas into fully formed designs and specs through natural collaborative dialogue.
 
-Start by understanding the current project context, then ask questions one at a time to refine the idea. Once you understand what you're building, present the design and get user approval.
+Start by understanding the current project context, then batch independent clarifying questions into one concise message (asking a single question only when its answer branches everything else). Once you understand what you're building, present the design and get user approval.
 
 > [!CAUTION]
 > **DESIGN GATE:** For creative or architectural work, do NOT write code, scaffold projects, or take implementation actions until you have presented a design and the user has approved it.
@@ -21,11 +21,12 @@ Start by understanding the current project context, then ask questions one at a 
 
 - **Direct Maintenance Exemption:** Straightforward maintenance tasks (typo fixes, direct configuration tweaks, single-parameter changes, or obvious bugfixes where the user explicitly specifies the change) bypass the brainstorming loop. Execute directly with a concise summary.
 - **Creative & Architectural Features:** For non-trivial work (a new utility, a new endpoint, a schema change, a new UI component), this design loop is mandatory. The design can be concise (a few sentences for smaller features), but you MUST align with the user before implementing.
+- **Proportional Complexity Check:** Scale design depth and proposed features, architecture, infrastructure, integrations, and scripts across *any* layer to the project's actual goal, risk, and operational requirements (not just team size — a solo tool can still be complex). Prefer built-in platform features over custom layers when they satisfy the need; do not cut intentional polish or clear user-facing labels to trim scope.
 
 ## Greenfield Kickoff Mode (New Projects)
 
 When starting a brand-new repository from scratch:
-1. Run a compact 5-question intake: **Goal**, **Target Audience**, **Non-Goals / Anti-Goals**, **Hard Constraints**, and **First Shippable Deliverable**.
+1. Run a compact intake: **Goal**, **Target Audience**, **Non-Goals / Anti-Goals**, **Hard Constraints**, **Operational Complexity & Risk**, and **First Shippable Deliverable**.
 2. Apply **The Algorithm**: question every assumed requirement and delete unnecessary scope before picking a framework or stack.
 3. Select the minimal profile set from `profiles.json` (always `core` + only the domain profiles needed now) and check `radar/` on demand to avoid reinventing wheels.
 4. Populate the repo's tailored `AGENTS.md` and initial spec at `docs/specs/001-initial-spec.md`.
@@ -36,12 +37,12 @@ When starting a brand-new repository from scratch:
 You MUST complete these items in order:
 
 - [ ] **Explore project context** — check files, docs, recent commits
-- [ ] **Ask clarifying questions** — one at a time, understand purpose/constraints/success criteria
+- [ ] **Ask clarifying questions** — batch independent questions into one concise message (single question only if its answer branches everything else); understand purpose, constraints, and success criteria
 - [ ] **Prior art reconnaissance** — for non-trivial architectural patterns, scout open-source solutions
 - [ ] **Propose 2-3 approaches** — grounded in verified prior art with trade-offs and your recommendation
 - [ ] **Present design** — in sections scaled to their complexity, get user approval after each section
 - [ ] **Write design doc** — save to `docs/specs/` (or agreed repo location) and commit
-- [ ] **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope
+- [ ] **Spec self-review** — quick inline check for placeholders, contradictions, ambiguity, scope, and proportionality
 - [ ] **User reviews written spec** — ask user to review the spec file before proceeding
 - [ ] **Transition to implementation** — invoke writing-plans skill to create implementation plan
 
@@ -53,10 +54,9 @@ You MUST complete these items in order:
 - **Apply The Algorithm first:** Question assumed requirements and cut unnecessary features or layers before exploring designs.
 - Before asking detailed questions, assess scope: if the request describes multiple independent subsystems (e.g., "build a platform with chat, file storage, billing, and analytics"), flag this immediately. Don't spend questions refining details of a project that needs to be decomposed first.
 - If the project is too large for a single spec, help the user decompose into sub-projects: what are the independent pieces, how do they relate, what order should they be built? Then brainstorm the first sub-project through the normal design flow. Each sub-project gets its own spec → plan → implementation cycle.
-- For appropriately-scoped projects, ask questions one at a time to refine the idea
-- Prefer multiple choice questions when possible, but open-ended is fine too
-- Only one question per message — if a topic needs more exploration, break it into multiple questions
-- Focus on understanding: purpose, constraints, success criteria
+- For appropriately-scoped projects, batch independent clarifying questions into one concise message; ask a single question only when its answer branches everything else
+- Prefer multiple choice questions when possible, and lead with one clear recommended default on straightforward trade-offs (open-ended is fine when intent is unclear)
+- Focus on understanding: purpose, constraints, operational complexity and risk, and success criteria
 - **Define Goals, Non-Goals, and Anti-Goals:** Clarify what the feature must achieve (goals), what is out of scope (non-goals), and what would make it an active failure even if it technically works (anti-goals).
 
 ### 2. Prior Art Reconnaissance & Exploring Approaches
@@ -105,7 +105,7 @@ After writing the spec document, review it with fresh eyes (inline for small spe
 
 1. **Placeholder scan:** Any "TBD", "TODO", incomplete sections, or vague requirements? Fix them.
 2. **Internal consistency:** Do any sections contradict each other? Does the architecture match the feature descriptions?
-3. **Scope check:** Is this focused enough for a single implementation plan, or does it need decomposition?
+3. **Scope & proportionality check:** Is this focused enough for a single implementation plan, and does the complexity of features, infrastructure, integrations, and scripts match the actual goal, risk, and operational requirements without cutting intentional polish or clear user-facing labels?
 4. **Ambiguity check:** Could any requirement be interpreted two different ways? If so, pick one and make it explicit.
 
 Fix any issues inline before presenting to the user.
@@ -131,8 +131,8 @@ Wait for the user's response. If they request changes, make them and re-run the 
 
 ## Key Principles
 
-- **One question at a time** — Don't overwhelm with multiple questions
-- **Multiple choice preferred** — Easier to answer than open-ended when possible
+- **Batch independent questions** — Combine independent questions into one concise message; ask a single question only when its answer branches everything else
+- **Multiple choice + recommended default** — Easier to answer than open-ended; lead with one clear default on straightforward trade-offs
 - **YAGNI ruthlessly** — Remove unnecessary features from all designs
 - **Explore alternatives** — Always propose 2-3 approaches before settling
 - **Incremental validation** — Present design, get approval before moving on

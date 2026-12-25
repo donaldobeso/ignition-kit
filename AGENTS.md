@@ -57,6 +57,7 @@ These invariants govern all engineering work, reviews, and user-facing communica
 - **Flexible file size guide:** Target `~150–200` lines for executable code/scripts and `~150–250` lines for documentation/references as an advisory modularity guide. Never artificially fragment cohesive code or prose just to hit a line count.
 - **Pure functions and immutability** for calculations and data transforms (not required for UI state).
 - **KISS + YAGNI:** No speculative features or premature abstractions.
+- **Proportional complexity:** Match architecture, infrastructure, scripts, and test scaffolding to the project's actual goal, risk, and operational requirements (not just team size — a solo tool can still be complex). Prefer built-in platform features over custom layers when they satisfy the need; do not cut intentional polish or clear user-facing labels to trim scope.
 - **Rule of Three:** Extract duplication at the third occurrence; prefer light repetition over a wrong abstraction.
 - **Native-first dependency budget:** If functionality fits cleanly in `< 20` lines of native code, write it natively without adding an external dependency.
 - **Modern syntax and zero deprecations:** Target actively supported language standards and current SDKs; never introduce deprecated APIs, obsolete syntax, or legacy module patterns.
